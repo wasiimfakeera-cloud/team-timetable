@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Timetable</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1a202c;
+      --muted: #718096;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --wfh: #3b82f6;
+      --leave: #f59e0b;
+      --office: #10b981;
+      --radius: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header .subtitle { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+
+    button {
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 4px 10px; font-size: 0.75rem; }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+    /* Nav bar */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-controls { display: flex; align-items: center; gap: 8px; }
+    .nav-label { font-weight: 600; font-size: 1rem; min-width: 180px; text-align: center; }
+
+    .view-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .view-toggle button {
+      border-radius: 0; border: none; padding: 6px 14px;
+      background: transparent; color: var(--muted); font-size: 0.8rem;
+    }
+    .view-toggle button.active { background: var(--primary); color: white; }
+
+    /* Legend */
+    .legend {
+      display: flex; gap: 16px; margin-left: auto; align-items: center;
+      flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+    /* Calendar grid */
+    .calendar-wrapper {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .calendar-grid {
+      display: grid;
+      overflow-x: auto;
+    }
+
+    /* Header row */
+    .grid-header {
+      display: contents;
+    }
+
+    .cell {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      min-width: 100px;
+    }
+
+    .cell:last-child { border-right: none; }
+
+    .cell-name {
+      min-width: 160px;
+      max-width: 160px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      background: var(--bg);
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cell-day-header {
+      text-align: center;
+      background: var(--bg);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 8px 4px;
+      min-width: 100px;
+    }
+
+    .cell-day-header.today-col { color: var(--primary); }
+    .cell-day-header span { display: block; }
+    .cell-day-header .day-num {
+      font-size: 1rem; font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .cell-day-header.today-col .day-num {
+      background: var(--primary); color: white;
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 4px auto 0;
+    }
+
+    .cell-day-header.weekend { opacity: 0.5; }
+    .cell-day-header.past-col { opacity: 0.6; }
+
+    .status-cell {
+      text-align: center;
+      cursor: pointer;
+      min-width: 100px;
+      padding: 8px 6px;
+      transition: background 0.1s;
+      position: relative;
+      user-select: none;
+    }
+    .status-cell:hover { background: var(--bg); }
+    .status-cell.weekend-cell { background: #fafafa; }
+    .status-cell.past-cell { opacity: 0.7; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .status-WFH    { background: #dbeafe; color: #1d4ed8; }
+    .status-Leave  { background: #fef3c7; color: #b45309; }
+    .status-Office { background: #d1fae5; color: #065f46; }
+    .status-empty  { color: #cbd5e0; font-size: 0.7rem; }
+
+    .row-strip:nth-child(even) .status-cell { background: #fafbff; }
+    .row-strip:nth-child(even) .status-cell.weekend-cell { background: #f5f6f9; }
+
+    /* Summary bar */
+    .summary-bar {
+      display: flex; gap: 6px; font-size: 0.7rem;
+      padding: 4px 0 0;
+      justify-content: center;
+    }
+    .sum-chip {
+      padding: 1px 6px; border-radius: 10px; font-weight: 600;
+    }
+    .sum-wfh   { background: #dbeafe; color: #1d4ed8; }
+    .sum-leave { background: #fef3c7; color: #b45309; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 16px;
+    }
+    .modal-overlay.hidden { display: none; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+
+    .modal h2 { font-size: 1.1rem; margin-bottom: 16px; }
+    .modal-body { margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    .form-group input, .form-group select {
+      width: 100%; padding: 9px 12px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      font-size: 0.875rem; color: var(--text);
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+    }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Status picker popup */
+    .status-picker {
+      position: absolute;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      z-index: 50;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 130px;
+    }
+
+    .status-picker button {
+      text-align: left;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      background: transparent;
+      color: var(--text);
+    }
+    .status-picker button:hover { background: var(--bg); }
+    .status-picker .pick-WFH:hover    { background: #dbeafe; }
+    .status-picker .pick-Leave:hover  { background: #fef3c7; }
+    .status-picker .pick-Office:hover { background: #d1fae5; }
+    .status-picker .pick-clear { color: var(--muted); }
+
+    /* Members panel */
+    .members-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .member-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .member-info { display: flex; flex-direction: column; }
+    .member-name { font-weight: 600; font-size: 0.875rem; }
+    .member-role { font-size: 0.75rem; color: var(--muted); }
+
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; color: white;
+      flex-shrink: 0;
+    }
+
+    /* Totals row */
+    .totals-row { display: contents; }
+    .totals-cell {
+      background: var(--bg);
+      font-size: 0.72rem; font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px 4px;
+      border-top: 2px solid var(--border);
+    }
+    .totals-label {
+      font-size: 0.75rem; font-weight: 700; color: var(--muted);
+      padding: 8px 12px;
+      background: var(--bg);
+      border-top: 2px solid var(--border);
+      position: sticky; left: 0;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--muted);
+    }
+    .empty-state h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+    .empty-state p { font-size: 0.875rem; margin-bottom: 20px; }
+
+    @media (max-width: 640px) {
+      main { padding: 12px; }
+      .cell-name { min-width: 120px; max-width: 120px; }
+      .cell-day-header, .status-cell { min-width: 72px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Team Timetable</h1>
+    <div class="subtitle">Planned leaves & work from home</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-outline" onclick="openManageModal()">Manage Team</button>
+    <button class="btn-primary" onclick="openAddMemberModal()">+ Add Member</button>
+  </div>
+</header>
+
+<main>
+  <div class="nav-bar">
+    <div class="nav-controls">
+      <button class="btn-outline btn-sm" onclick="navigate(-1)">&#8592;</button>
+      <div class="nav-label" id="navLabel"></div>
+      <button class="btn-outline btn-sm" onclick="navigate(1)">&#8594;</button>
+      <button class="btn-outline btn-sm" onclick="goToday()">Today</button>
+    </div>
+    <div class="view-toggle">
+      <button id="btnWeek" onclick="setView('week')">Week</button>
+      <button id="btnMonth" onclick="setView('month')">Month</button>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div> WFH</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Leave</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> Office</div>
+    </div>
+  </div>
+
+  <div class="calendar-wrapper" id="calendarWrapper">
+    <div id="calendarGrid"></div>
+  </div>
+</main>
+
+<!-- Add Member Modal -->
+<div class="modal-overlay hidden" id="addMemberModal">
+  <div class="modal">
+    <h2 id="addModalTitle">Add Team Member</h2>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="inputName" placeholder="e.g. Alice Johnson" />
+      </div>
+      <div class="form-group">
+        <label>Role / Title</label>
+        <input type="text" id="inputRole" placeholder="e.g. Engineer" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('addMemberModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveMember()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Team Modal -->
+<div class="modal-overlay hidden" id="manageModal">
+  <div class="modal" style="max-width:480px">
+    <h2>Manage Team</h2>
+    <div class="modal-body">
+      <div class="members-list" id="membersList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('manageModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Status Picker (floating) -->
+<div class="status-picker" id="statusPicker" style="display:none">
+  <button class="pick-Office" onclick="setStatus('Office')">In Office</button>
+  <button class="pick-WFH"    onclick="setStatus('WFH')">Work From Home</button>
+  <button class="pick-Leave"  onclick="setStatus('Leave')">Leave</button>
+  <hr style="border:none;border-top:1px solid var(--border);margin:4px 0">
+  <button class="pick-clear"  onclick="setStatus(null)">Clear</button>
+</div>
+
+<script>
+// ── State ───────────────────────────────────────────────────────────────
+const COLORS = ['#6366f1','#ec4899','#f97316','#14b8a6','#8b5cf6','#06b6d4','#84cc16','#ef4444'];
+let state = {
+  members: [],
+  entries: {},   // key: "memberId_YYYY-MM-DD" -> status string
+  view: 'week',  // 'week' | 'month'
+  cursor: new Date(),
+};
+let editingMemberId = null;
+let pickerTarget = null; // { memberId, dateStr }
+
+function load() {
+  const raw = localStorage.getItem('teamtimetable');
+  if (raw) {
+    try { Object.assign(state, JSON.parse(raw)); state.cursor = new Date(state.cursor); } catch(e) {}
+  }
+}
+function save() {
+  localStorage.setItem('teamtimetable', JSON.stringify(state));
+}
+
+// ── Date helpers ────────────────────────────────────────────────────────
+function toISODate(d) {
+  return d.toISOString().slice(0, 10);
+}
+function todayStr() { return toISODate(new Date()); }
+
+function weekDays(anchorDate) {
+  const d = new Date(anchorDate);
+  const day = d.getDay(); // 0=Sun
+  const monday = new Date(d);
+  monday.setDate(d.getDate() - ((day + 6) % 7));
+  return Array.from({length: 7}, (_, i) => {
+    const dd = new Date(monday);
+    dd.setDate(monday.getDate() + i);
+    return dd;
+  });
+}
+
+function monthDays(anchorDate) {
+  const year = anchorDate.getFullYear();
+  const month = anchorDate.getMonth();
+  const days = [];
+  const d = new Date(year, month, 1);
+  while (d.getMonth() === month) {
+    days.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return days;
+}
+
+function formatNavLabel(view, cursor) {
+  if (view === 'week') {
+    const days = weekDays(cursor);
+    const opts = { month: 'short', day: 'numeric' };
+    const y = days[0].getFullYear();
+    return `${days[0].toLocaleDateString('en',opts)} – ${days[6].toLocaleDateString('en',opts)}, ${y}`;
+  } else {
+    return cursor.toLocaleDateString('en', { month: 'long', year: 'numeric' });
+  }
+}
+
+const DAY_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// ── Render ───────────────────────────────────────────────────────────────
+function render() {
+  document.getElementById('navLabel').textContent = formatNavLabel(state.view, state.cursor);
+  document.getElementById('btnWeek').classList.toggle('active', state.view === 'week');
+  document.getElementById('btnMonth').classList.toggle('active', state.view === 'month');
+
+  const days = state.view === 'week' ? weekDays(state.cursor) : monthDays(state.cursor);
+  const grid = document.getElementById('calendarGrid');
+  const cols = 1 + days.length;
+
+  grid.style.gridTemplateColumns = `160px repeat(${days.length}, minmax(${state.view==='month'?70:100}px, 1fr))`;
+  grid.style.display = 'grid';
+
+  let html = '';
+
+  if (state.members.length === 0) {
+    grid.innerHTML = '';
+    document.getElementById('calendarWrapper').innerHTML = `
+      <div class="empty-state">
+        <h3>No team members yet</h3>
+        <p>Add your first team member to get started.</p>
+        <button class="btn-primary" onclick="openAddMemberModal()">+ Add Member</button>
+      </div>`;
+    return;
+  }
+
+  // Header row
+  html += `<div class="cell cell-name" style="background:var(--bg);z-index:3;position:sticky;left:0;top:0">Member</div>`;
+  const today = todayStr();
+  days.forEach(d => {
+    const ds = toISODate(d);
+    const isToday = ds === today;
+    const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+    const isPast = ds < today;
+    const cls = ['cell-day-header', isToday?'today-col':'', isWeekend?'weekend':'', isPast?'past-col':''].filter(Boolean).join(' ');
+    const numHtml = isToday
+      ? `<div class="day-num">${d.getDate()}</div>`
+      : `<span class="day-num">${d.getDate()}</span>`;
+    html += `<div class="${cls}">
+      <span>${DAY_SHORT[d.getDay()]}</span>
+      ${numHtml}
+    </div>`;
+  });
+
+  // Member rows
+  state.members.forEach((m, ri) => {
+    const color = COLORS[ri % COLORS.length];
+    const initials = m.name.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase();
+    html += `<div class="cell cell-name row-name" style="z-index:2">
+      <div style="display:flex;align-items:center;gap:8px;overflow:hidden">
+        <div class="avatar" style="background:${color}">${initials}</div>
+        <div style="overflow:hidden">
+          <div style="font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(m.name)}</div>
+          ${m.role ? `<div style="font-size:0.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(m.role)}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+
+    days.forEach(d => {
+      const ds = toISODate(d);
+      const key = `${m.id}_${ds}`;
+      const status = state.entries[key] || null;
+      const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+      const isPast = ds < today;
+      const cls = ['status-cell', isWeekend?'weekend-cell':'', isPast?'past-cell':''].filter(Boolean).join(' ');
+      html += `<div class="${cls}" data-member="${m.id}" data-date="${ds}" onclick="openPicker(event,this)">
+        ${statusHtml(status)}
+      </div>`;
+    });
+  });
+
+  // Totals row
+  html += `<div class="totals-label">Totals</div>`;
+  days.forEach(d => {
+    const ds = toISODate(d);
+    let wfh = 0, leave = 0, office = 0;
+    state.members.forEach(m => {
+      const s = state.entries[`${m.id}_${ds}`];
+      if (s === 'WFH') wfh++;
+      else if (s === 'Leave') leave++;
+      else if (s === 'Office') office++;
+    });
+    const parts = [];
+    if (wfh)    parts.push(`<span class="sum-chip sum-wfh">${wfh} WFH</span>`);
+    if (leave)  parts.push(`<span class="sum-chip sum-leave">${leave} Leave</span>`);
+    const cls = d.getDay()===0||d.getDay()===6 ? 'totals-cell' : 'totals-cell';
+    html += `<div class="${cls}">${parts.join('')}</div>`;
+  });
+
+  if (!document.getElementById('calendarWrapper').querySelector('.calendar-grid-inner')) {
+    document.getElementById('calendarWrapper').innerHTML = '<div id="calendarGrid" class="calendar-grid-inner"></div>';
+  }
+  document.getElementById('calendarWrapper').innerHTML = `<div id="calendarGrid" class="calendar-grid-inner" style="display:grid;grid-template-columns:160px repeat(${days.length}, minmax(${state.view==='month'?70:100}px, 1fr))">${html}</div>`;
+}
+
+function statusHtml(status) {
+  if (!status) return '<span class="status-empty">+</span>';
+  const icons = { WFH: '&#127968;', Leave: '&#9978;', Office: '&#127970;' };
+  return `<span class="status-pill status-${status}">${icons[status]||''} ${status}</span>`;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Status Picker ────────────────────────────────────────────────────────
+function openPicker(event, cell) {
+  event.stopPropagation();
+  pickerTarget = {
+    memberId: cell.dataset.member,
+    dateStr: cell.dataset.date,
+  };
+  const picker = document.getElementById('statusPicker');
+  picker.style.display = 'flex';
+  const rect = cell.getBoundingClientRect();
+  const scrollY = window.scrollY;
+  let top = rect.bottom + scrollY + 4;
+  let left = rect.left + window.scrollX;
+  // keep on screen
+  const pw = 140;
+  if (left + pw > window.innerWidth) left = window.innerWidth - pw - 8;
+  picker.style.top = top + 'px';
+  picker.style.left = left + 'px';
+}
+
+function setStatus(status) {
+  if (!pickerTarget) return;
+  const key = `${pickerTarget.memberId}_${pickerTarget.dateStr}`;
+  if (status) state.entries[key] = status;
+  else delete state.entries[key];
+  save();
+  document.getElementById('statusPicker').style.display = 'none';
+  pickerTarget = null;
+  render();
+}
+
+document.addEventListener('click', (e) => {
+  const picker = document.getElementById('statusPicker');
+  if (!picker.contains(e.target)) {
+    picker.style.display = 'none';
+    pickerTarget = null;
+  }
+});
+
+// ── Navigation ───────────────────────────────────────────────────────────
+function navigate(dir) {
+  const c = state.cursor;
+  if (state.view === 'week') {
+    c.setDate(c.getDate() + dir * 7);
+  } else {
+    c.setMonth(c.getMonth() + dir);
+  }
+  state.cursor = new Date(c);
+  save();
+  render();
+}
+
+function goToday() {
+  state.cursor = new Date();
+  save();
+  render();
+}
+
+function setView(v) {
+  state.view = v;
+  save();
+  render();
+}
+
+// ── Members ──────────────────────────────────────────────────────────────
+function openAddMemberModal() {
+  editingMemberId = null;
+  document.getElementById('addModalTitle').textContent = 'Add Team Member';
+  document.getElementById('inputName').value = '';
+  document.getElementById('inputRole').value = '';
+  document.getElementById('addMemberModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('inputName').focus(), 50);
+}
+
+function openEditMemberModal(id) {
+  const m = state.members.find(m => m.id === id);
+  if (!m) return;
+  editingMemberId = id;
+  document.getElementById('addModalTitle').textContent = 'Edit Member';
+  document.getElementById('inputName').value = m.name;
+  document.getElementById('inputRole').value = m.role || '';
+  closeModal('manageModal');
+  document.getElementById('addMemberModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('inputName').focus(), 50);
+}
+
+function saveMember() {
+  const name = document.getElementById('inputName').value.trim();
+  const role = document.getElementById('inputRole').value.trim();
+  if (!name) { document.getElementById('inputName').focus(); return; }
+
+  if (editingMemberId) {
+    const m = state.members.find(m => m.id === editingMemberId);
+    if (m) { m.name = name; m.role = role; }
+  } else {
+    state.members.push({ id: uid(), name, role });
+  }
+  save();
+  closeModal('addMemberModal');
+  render();
+}
+
+function deleteMember(id) {
+  if (!confirm('Remove this member? Their entries will also be deleted.')) return;
+  state.members = state.members.filter(m => m.id !== id);
+  Object.keys(state.entries).forEach(k => { if (k.startsWith(id + '_')) delete state.entries[k]; });
+  save();
+  openManageModal();
+  render();
+}
+
+function openManageModal() {
+  const list = document.getElementById('membersList');
+  if (state.members.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:0.875rem;text-align:center;padding:20px">No members yet.</div>';
+  } else {
+    list.innerHTML = state.members.map((m, i) => {
+      const color = COLORS[i % COLORS.length];
+      const initials = m.name.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase();
+      return `<div class="member-item">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:${color}">${initials}</div>
+          <div class="member-info">
+            <div class="member-name">${escHtml(m.name)}</div>
+            ${m.role ? `<div class="member-role">${escHtml(m.role)}</div>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-outline btn-sm" onclick="openEditMemberModal('${m.id}')">Edit</button>
+          <button class="btn-danger btn-sm" onclick="deleteMember('${m.id}')">Remove</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('manageModal').classList.remove('hidden');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+// close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.add('hidden'); });
+});
+
+// enter key in modal
+document.getElementById('inputRole').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveMember(); });
+document.getElementById('inputName').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('inputRole').focus(); });
+
+// ── Utils ─────────────────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ── Seeded data from "Plan Leave & Work From Home 2026.xlsx" ─────────────
+const SEED = {
+  members: [
+    { id: 'wasiim',  name: 'Wasiim',  role: 'IT-CSD' },
+    { id: 'gulsan',  name: 'Gulsan',  role: 'IT-CSD' },
+    { id: 'wachill', name: 'Wachill', role: 'IT-CSD' },
+    { id: 'zameer',  name: 'Zameer',  role: 'IT-CSD' },
+    { id: 'waiz',    name: 'Waiz',    role: 'IT-CSD' },
+    { id: 'rajah',   name: 'Rajah',   role: 'IT-CSD' },
+    { id: 'aurelie', name: 'Aurelie', role: 'IT-CSD' },
+  ],
+  entries: {
+    // ── Wasiim ──────────────────────────────────────────────────────────
+    'wasiim_2026-04-13':'Leave','wasiim_2026-04-20':'Leave','wasiim_2026-04-21':'Leave',
+    'wasiim_2026-04-22':'Leave','wasiim_2026-04-23':'Leave','wasiim_2026-04-24':'Leave',
+    'wasiim_2026-05-01':'Leave','wasiim_2026-05-11':'Leave',
+    // ── Gulsan ──────────────────────────────────────────────────────────
+    'gulsan_2026-04-15':'Leave','gulsan_2026-04-20':'WFH','gulsan_2026-04-22':'Leave',
+    'gulsan_2026-04-23':'WFH','gulsan_2026-04-27':'WFH','gulsan_2026-04-29':'Leave',
+    'gulsan_2026-04-30':'Leave',
+    'gulsan_2026-05-01':'Leave','gulsan_2026-05-05':'WFH','gulsan_2026-05-06':'WFH',
+    'gulsan_2026-05-08':'WFH','gulsan_2026-05-13':'WFH','gulsan_2026-05-14':'WFH',
+    'gulsan_2026-05-20':'WFH','gulsan_2026-05-25':'WFH','gulsan_2026-05-26':'WFH',
+    'gulsan_2026-05-29':'WFH',
+    'gulsan_2026-08-06':'Leave',
+    'gulsan_2026-09-21':'Leave','gulsan_2026-09-24':'Leave','gulsan_2026-09-25':'Leave',
+    // ── Wachill ─────────────────────────────────────────────────────────
+    'wachill_2026-04-13':'WFH','wachill_2026-04-14':'Leave','wachill_2026-04-15':'Leave',
+    'wachill_2026-04-16':'Leave','wachill_2026-04-17':'WFH','wachill_2026-04-21':'WFH',
+    'wachill_2026-04-22':'WFH','wachill_2026-04-27':'Leave','wachill_2026-04-29':'WFH',
+    'wachill_2026-05-01':'Leave','wachill_2026-05-05':'Leave','wachill_2026-05-06':'WFH',
+    'wachill_2026-05-07':'Leave','wachill_2026-05-13':'WFH','wachill_2026-05-14':'WFH',
+    'wachill_2026-05-19':'WFH','wachill_2026-05-21':'WFH','wachill_2026-05-26':'WFH',
+    'wachill_2026-05-27':'Leave','wachill_2026-05-28':'WFH',
+    'wachill_2026-07-06':'Leave',
+    // ── Zameer ──────────────────────────────────────────────────────────
+    'zameer_2026-04-07':'WFH','zameer_2026-04-13':'Leave','zameer_2026-04-14':'Leave',
+    'zameer_2026-04-15':'Leave','zameer_2026-04-20':'WFH','zameer_2026-04-23':'WFH',
+    'zameer_2026-04-29':'WFH','zameer_2026-04-30':'WFH',
+    'zameer_2026-05-01':'Leave','zameer_2026-05-04':'WFH','zameer_2026-05-06':'WFH',
+    'zameer_2026-05-07':'WFH','zameer_2026-05-11':'WFH','zameer_2026-05-15':'WFH',
+    'zameer_2026-05-18':'Leave','zameer_2026-05-19':'Leave','zameer_2026-05-22':'WFH',
+    'zameer_2026-05-25':'WFH','zameer_2026-05-27':'Leave','zameer_2026-05-28':'WFH',
+    'zameer_2026-06-08':'Leave','zameer_2026-06-09':'Leave',
+    'zameer_2026-07-20':'Leave','zameer_2026-07-21':'Leave',
+    'zameer_2026-08-10':'Leave','zameer_2026-08-11':'Leave',
+    'zameer_2026-09-17':'Leave','zameer_2026-09-18':'Leave',
+    'zameer_2026-11-03':'Leave','zameer_2026-11-04':'Leave',
+    'zameer_2026-11-05':'Leave','zameer_2026-11-06':'Leave',
+    'zameer_2026-12-14':'Leave','zameer_2026-12-15':'Leave','zameer_2026-12-16':'Leave',
+    'zameer_2026-12-17':'Leave','zameer_2026-12-18':'Leave',
+    'zameer_2027-01-07':'Leave','zameer_2027-01-08':'Leave',
+    // ── Waiz ────────────────────────────────────────────────────────────
+    'waiz_2026-04-08':'WFH','waiz_2026-04-16':'WFH','waiz_2026-04-17':'WFH',
+    'waiz_2026-04-21':'WFH','waiz_2026-04-24':'WFH','waiz_2026-04-28':'WFH',
+    'waiz_2026-04-30':'WFH',
+    'waiz_2026-05-01':'Leave','waiz_2026-05-05':'WFH','waiz_2026-05-06':'WFH',
+    'waiz_2026-05-11':'WFH','waiz_2026-05-12':'WFH','waiz_2026-05-15':'WFH',
+    'waiz_2026-05-18':'WFH','waiz_2026-05-21':'WFH','waiz_2026-05-22':'WFH',
+    'waiz_2026-05-26':'WFH','waiz_2026-05-27':'Leave','waiz_2026-05-28':'WFH',
+    'waiz_2026-07-02':'Leave',
+    'waiz_2026-09-14':'Leave','waiz_2026-09-15':'Leave','waiz_2026-09-16':'Leave',
+    'waiz_2026-09-17':'Leave','waiz_2026-09-18':'Leave','waiz_2026-09-21':'Leave',
+    'waiz_2026-09-22':'Leave','waiz_2026-09-23':'Leave','waiz_2026-09-24':'Leave',
+    'waiz_2026-09-25':'Leave',
+    'waiz_2026-10-12':'Leave','waiz_2026-10-13':'Leave','waiz_2026-10-14':'Leave',
+    'waiz_2026-10-15':'Leave','waiz_2026-10-16':'Leave','waiz_2026-10-19':'Leave',
+    'waiz_2026-10-20':'Leave','waiz_2026-10-21':'Leave','waiz_2026-10-22':'Leave',
+    'waiz_2026-10-23':'Leave','waiz_2026-10-26':'Leave','waiz_2026-10-27':'Leave',
+    'waiz_2026-10-28':'Leave',
+    'waiz_2026-12-21':'Leave','waiz_2026-12-22':'Leave','waiz_2026-12-23':'Leave',
+    'waiz_2026-12-24':'Leave','waiz_2026-12-28':'Leave','waiz_2026-12-29':'Leave',
+    'waiz_2026-12-30':'Leave','waiz_2026-12-31':'Leave',
+    // ── Rajah ───────────────────────────────────────────────────────────
+    'rajah_2026-04-09':'WFH','rajah_2026-04-16':'WFH','rajah_2026-04-17':'Leave',
+    'rajah_2026-04-20':'WFH','rajah_2026-04-21':'WFH','rajah_2026-04-24':'WFH',
+    'rajah_2026-04-28':'WFH','rajah_2026-04-30':'WFH',
+    'rajah_2026-05-01':'Leave','rajah_2026-05-05':'WFH','rajah_2026-05-08':'WFH',
+    'rajah_2026-05-12':'WFH','rajah_2026-05-13':'WFH','rajah_2026-05-19':'WFH',
+    'rajah_2026-05-20':'WFH','rajah_2026-05-25':'WFH','rajah_2026-05-26':'WFH',
+    'rajah_2026-05-29':'WFH',
+    // ── Aurelie ─────────────────────────────────────────────────────────
+    'aurelie_2026-04-07':'WFH','aurelie_2026-04-08':'WFH','aurelie_2026-04-10':'WFH',
+    'aurelie_2026-04-14':'WFH','aurelie_2026-04-15':'WFH','aurelie_2026-04-22':'WFH',
+    'aurelie_2026-04-23':'WFH','aurelie_2026-04-27':'Leave','aurelie_2026-04-28':'Leave',
+    'aurelie_2026-05-01':'Leave','aurelie_2026-05-04':'WFH','aurelie_2026-05-07':'WFH',
+    'aurelie_2026-05-11':'WFH','aurelie_2026-05-14':'WFH','aurelie_2026-05-15':'WFH',
+    'aurelie_2026-05-18':'WFH','aurelie_2026-05-21':'WFH','aurelie_2026-05-22':'WFH',
+    'aurelie_2026-05-29':'WFH',
+    'aurelie_2026-06-03':'Leave','aurelie_2026-06-08':'Leave','aurelie_2026-06-12':'Leave',
+    'aurelie_2026-06-18':'Leave','aurelie_2026-06-26':'Leave',
+    'aurelie_2026-12-03':'Leave','aurelie_2026-12-07':'Leave','aurelie_2026-12-11':'Leave',
+    'aurelie_2026-12-17':'Leave','aurelie_2026-12-22':'Leave','aurelie_2026-12-24':'Leave',
+    'aurelie_2026-12-28':'Leave','aurelie_2026-12-30':'Leave',
+  },
+  view: 'month',
+  cursor: new Date(2026, 3, 1), // April 1 2026, local time
+};
+
+// ── Boot ──────────────────────────────────────────────────────────────────
+load();
+// If no saved data, seed from the Excel import
+if (state.members.length === 0) {
+  state.members  = SEED.members;
+  state.entries  = SEED.entries;
+  state.view     = SEED.view;
+  state.cursor   = new Date(SEED.cursor);
+  save();
+}
+render();
+</script>
+</body>
+</html>
