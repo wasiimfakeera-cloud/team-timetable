@@ -28,293 +28,310 @@
       min-height: 100vh;
     }
 
+    /* ── Header ── */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 10;
+      gap: 10px;
     }
-
-    header h1 { font-size: 1.25rem; font-weight: 700; }
-    header .subtitle { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-
-    .header-actions { display: flex; gap: 10px; align-items: center; }
+    header h1 { font-size: 1.1rem; font-weight: 700; white-space: nowrap; }
+    header .subtitle { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 
     button {
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: var(--radius);
       border: none;
       cursor: pointer;
       font-size: 0.875rem;
       font-weight: 500;
       transition: background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
-
     .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { background: var(--primary-hover); }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: var(--bg); }
+    .btn-outline:active { background: var(--bg); }
     .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
-    .btn-danger:hover { background: #fecaca; }
-    .btn-sm { padding: 4px 10px; font-size: 0.75rem; }
+    .btn-danger:active { background: #fecaca; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
 
-    main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+    main { max-width: 1400px; margin: 0 auto; padding: 16px; }
 
-    /* Nav bar */
+    /* ── Nav bar ── */
     .nav-bar {
       display: flex;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
-
-    .nav-controls { display: flex; align-items: center; gap: 8px; }
-    .nav-label { font-weight: 600; font-size: 1rem; min-width: 180px; text-align: center; }
-
-    .view-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .nav-controls { display: flex; align-items: center; gap: 6px; flex: 1; }
+    .nav-label { font-weight: 600; font-size: 0.95rem; flex: 1; text-align: center; }
+    .view-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; flex-shrink: 0; }
     .view-toggle button {
-      border-radius: 0; border: none; padding: 6px 14px;
+      border-radius: 0; border: none; padding: 7px 14px;
       background: transparent; color: var(--muted); font-size: 0.8rem;
+      touch-action: manipulation;
     }
     .view-toggle button.active { background: var(--primary); color: white; }
 
-    /* Legend */
     .legend {
-      display: flex; gap: 16px; margin-left: auto; align-items: center;
-      flex-wrap: wrap;
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+      margin-left: auto;
     }
-    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
-    .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--muted); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
 
-    /* Calendar grid */
+    /* ── Calendar ── */
     .calendar-wrapper {
       background: var(--surface);
       border-radius: var(--radius);
       border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    .calendar-grid {
-      display: grid;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
-
-    /* Header row */
-    .grid-header {
-      display: contents;
-    }
-
-    .cell {
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
-      min-width: 100px;
-    }
-
-    .cell:last-child { border-right: none; }
 
     .cell-name {
-      min-width: 160px;
-      max-width: 160px;
+      min-width: 130px;
+      max-width: 130px;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       background: var(--bg);
       position: sticky;
       left: 0;
       z-index: 2;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 6px;
     }
 
     .cell-day-header {
       text-align: center;
       background: var(--bg);
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--muted);
-      padding: 8px 4px;
-      min-width: 100px;
+      padding: 6px 2px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
-
-    .cell-day-header.today-col { color: var(--primary); }
     .cell-day-header span { display: block; }
     .cell-day-header .day-num {
-      font-size: 1rem; font-weight: 700;
+      font-size: 0.9rem; font-weight: 700;
       color: var(--text);
       margin-top: 2px;
     }
+    .cell-day-header.today-col { color: var(--primary); }
     .cell-day-header.today-col .day-num {
       background: var(--primary); color: white;
-      width: 28px; height: 28px; border-radius: 50%;
+      width: 26px; height: 26px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      margin: 4px auto 0;
+      margin: 2px auto 0;
     }
-
-    .cell-day-header.weekend { opacity: 0.5; }
-    .cell-day-header.past-col { opacity: 0.6; }
+    .cell-day-header.weekend { opacity: 0.45; }
+    .cell-day-header.past-col { opacity: 0.55; }
 
     .status-cell {
       text-align: center;
       cursor: pointer;
-      min-width: 100px;
-      padding: 8px 6px;
+      padding: 0;
       transition: background 0.1s;
-      position: relative;
       user-select: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      /* large tap target */
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .status-cell:hover { background: var(--bg); }
+    .status-cell:active { background: #f0f0ff; }
     .status-cell.weekend-cell { background: #fafafa; }
-    .status-cell.past-cell { opacity: 0.7; }
+    .status-cell.past-cell { opacity: 0.65; }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 10px;
+      gap: 3px;
+      padding: 3px 7px;
       border-radius: 20px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      pointer-events: none;
     }
-
     .status-WFH    { background: #dbeafe; color: #1d4ed8; }
     .status-Leave  { background: #fef3c7; color: #b45309; }
     .status-Office { background: #d1fae5; color: #065f46; }
-    .status-empty  { color: #cbd5e0; font-size: 0.7rem; }
+    .status-empty  { color: #d1d5db; font-size: 1rem; pointer-events: none; }
 
-    .row-strip:nth-child(even) .status-cell { background: #fafbff; }
-    .row-strip:nth-child(even) .status-cell.weekend-cell { background: #f5f6f9; }
-
-    /* Summary bar */
-    .summary-bar {
-      display: flex; gap: 6px; font-size: 0.7rem;
-      padding: 4px 0 0;
-      justify-content: center;
+    /* Totals row */
+    .totals-cell {
+      background: var(--bg);
+      font-size: 0.68rem; font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      padding: 6px 2px;
+      border-top: 2px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap;
     }
-    .sum-chip {
-      padding: 1px 6px; border-radius: 10px; font-weight: 600;
+    .totals-label {
+      font-size: 0.72rem; font-weight: 700; color: var(--muted);
+      padding: 6px 10px;
+      background: var(--bg);
+      border-top: 2px solid var(--border);
+      position: sticky; left: 0;
+      border-right: 1px solid var(--border);
     }
+    .sum-chip { padding: 1px 5px; border-radius: 10px; font-weight: 700; font-size: 0.65rem; }
     .sum-wfh   { background: #dbeafe; color: #1d4ed8; }
     .sum-leave { background: #fef3c7; color: #b45309; }
 
-    /* Modal */
+    /* ── Status picker — fixed bottom sheet on mobile, popup on desktop ── */
+    .status-picker {
+      position: fixed;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.15);
+      z-index: 200;
+      padding: 8px 8px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      left: 0; right: 0; bottom: 0;
+      width: 100%;
+    }
+    .picker-handle {
+      width: 36px; height: 4px; border-radius: 2px;
+      background: var(--border); margin: 4px auto 10px;
+    }
+    .status-picker button {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: transparent;
+      color: var(--text);
+      touch-action: manipulation;
+    }
+    .status-picker button:active { opacity: 0.7; }
+    .status-picker .pick-WFH:active    { background: #dbeafe; }
+    .status-picker .pick-Leave:active  { background: #fef3c7; }
+    .status-picker .pick-Office:active { background: #d1fae5; }
+    .status-picker .pick-clear { color: var(--muted); border-top: 1px solid var(--border); margin-top: 4px; }
+
+    /* On desktop, revert to a small popup */
+    @media (min-width: 640px) {
+      .status-picker {
+        position: fixed;
+        border-radius: var(--radius);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+        padding: 6px;
+        width: auto; left: auto; right: auto; bottom: auto;
+      }
+      .picker-handle { display: none; }
+      .status-picker button { padding: 8px 14px; font-size: 0.82rem; }
+      .status-picker .pick-clear { border-top: 1px solid var(--border); margin-top: 2px; }
+    }
+
+    /* Picker backdrop */
+    .picker-backdrop {
+      position: fixed; inset: 0; z-index: 199; background: rgba(0,0,0,0.3);
+    }
+    .picker-backdrop.hidden { display: none; }
+
+    /* ── Modals ── */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 100; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; justify-content: center;
+      z-index: 100;
     }
     .modal-overlay.hidden { display: none; }
-
     .modal {
       background: var(--surface);
-      border-radius: 12px;
-      padding: 24px;
+      border-radius: 16px 16px 0 0;
+      padding: 24px 20px 32px;
       width: 100%;
-      max-width: 400px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      max-width: 500px;
+      box-shadow: 0 -8px 40px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      overflow-y: auto;
     }
-
-    .modal h2 { font-size: 1.1rem; margin-bottom: 16px; }
+    @media (min-width: 640px) {
+      .modal-overlay { align-items: center; }
+      .modal { border-radius: 12px; max-width: 420px; }
+    }
+    .modal h2 { font-size: 1.1rem; margin-bottom: 16px; font-weight: 700; }
     .modal-body { margin-bottom: 20px; }
-
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
-    .form-group input, .form-group select {
-      width: 100%; padding: 9px 12px;
+    .form-group input {
+      width: 100%; padding: 11px 12px;
       border: 1px solid var(--border); border-radius: var(--radius);
-      font-size: 0.875rem; color: var(--text);
+      font-size: 1rem; color: var(--text);
+      -webkit-appearance: none;
     }
-    .form-group input:focus, .form-group select:focus {
+    .form-group input:focus {
       outline: none; border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
     }
-
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
 
-    /* Status picker popup */
-    .status-picker {
-      position: absolute;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-      z-index: 50;
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 130px;
-    }
-
-    .status-picker button {
-      text-align: left;
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      background: transparent;
-      color: var(--text);
-    }
-    .status-picker button:hover { background: var(--bg); }
-    .status-picker .pick-WFH:hover    { background: #dbeafe; }
-    .status-picker .pick-Leave:hover  { background: #fef3c7; }
-    .status-picker .pick-Office:hover { background: #d1fae5; }
-    .status-picker .pick-clear { color: var(--muted); }
-
-    /* Members panel */
+    /* ── Members panel ── */
     .members-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     .member-item {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius);
       background: var(--surface);
     }
     .member-info { display: flex; flex-direction: column; }
     .member-name { font-weight: 600; font-size: 0.875rem; }
     .member-role { font-size: 0.75rem; color: var(--muted); }
-
     .avatar {
-      width: 28px; height: 28px; border-radius: 50%;
+      width: 32px; height: 32px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.7rem; font-weight: 700; color: white;
-      flex-shrink: 0;
+      font-size: 0.72rem; font-weight: 700; color: white; flex-shrink: 0;
     }
 
-    /* Totals row */
-    .totals-row { display: contents; }
-    .totals-cell {
-      background: var(--bg);
-      font-size: 0.72rem; font-weight: 600;
-      color: var(--muted);
-      text-align: center;
-      padding: 8px 4px;
-      border-top: 2px solid var(--border);
-    }
-    .totals-label {
-      font-size: 0.75rem; font-weight: 700; color: var(--muted);
-      padding: 8px 12px;
-      background: var(--bg);
-      border-top: 2px solid var(--border);
-      position: sticky; left: 0;
-    }
-
-    /* Empty state */
-    .empty-state {
-      text-align: center; padding: 60px 20px; color: var(--muted);
-    }
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
     .empty-state h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
     .empty-state p { font-size: 0.875rem; margin-bottom: 20px; }
 
-    @media (max-width: 640px) {
-      main { padding: 12px; }
-      .cell-name { min-width: 120px; max-width: 120px; }
-      .cell-day-header, .status-cell { min-width: 72px; }
+    /* ── Responsive column widths ── */
+    :root {
+      --col-name: 130px;
+      --col-day-week: 100px;
+      --col-day-month: 64px;
+    }
+    @media (max-width: 480px) {
+      :root { --col-name: 90px; --col-day-week: 80px; --col-day-month: 52px; }
+      main { padding: 10px; }
+      header { padding: 10px 12px; }
+      header h1 { font-size: 1rem; }
+      .header-actions .btn-outline .full-text { display: none; }
+      .header-actions .btn-outline .short-text { display: inline; }
+      .nav-label { font-size: 0.85rem; }
+      .legend { display: none; }
+    }
+    @media (min-width: 481px) {
+      .header-actions .short-text { display: none; }
     }
   </style>
 </head>
@@ -326,8 +343,11 @@
     <div class="subtitle">Planned leaves & work from home</div>
   </div>
   <div class="header-actions">
-    <button class="btn-outline" onclick="openManageModal()">Manage Team</button>
-    <button class="btn-primary" onclick="openAddMemberModal()">+ Add Member</button>
+    <button class="btn-outline" onclick="openManageModal()">
+      <span class="full-text">Manage Team</span>
+      <span class="short-text">Team</span>
+    </button>
+    <button class="btn-primary" onclick="openAddMemberModal()">+ Add</button>
   </div>
 </header>
 
@@ -389,13 +409,16 @@
   </div>
 </div>
 
-<!-- Status Picker (floating) -->
+<!-- Picker backdrop -->
+<div class="picker-backdrop hidden" id="pickerBackdrop" onclick="closePicker()"></div>
+
+<!-- Status Picker -->
 <div class="status-picker" id="statusPicker" style="display:none">
-  <button class="pick-Office" onclick="setStatus('Office')">In Office</button>
-  <button class="pick-WFH"    onclick="setStatus('WFH')">Work From Home</button>
-  <button class="pick-Leave"  onclick="setStatus('Leave')">Leave</button>
-  <hr style="border:none;border-top:1px solid var(--border);margin:4px 0">
-  <button class="pick-clear"  onclick="setStatus(null)">Clear</button>
+  <div class="picker-handle"></div>
+  <button class="pick-Office" onclick="setStatus('Office')">&#127970; In Office</button>
+  <button class="pick-WFH"    onclick="setStatus('WFH')">&#127968; Work From Home</button>
+  <button class="pick-Leave"  onclick="setStatus('Leave')">&#9978; Leave</button>
+  <button class="pick-clear"  onclick="setStatus(null)">&#10005; Clear</button>
 </div>
 
 <script>
@@ -471,16 +494,12 @@ function render() {
   document.getElementById('btnMonth').classList.toggle('active', state.view === 'month');
 
   const days = state.view === 'week' ? weekDays(state.cursor) : monthDays(state.cursor);
-  const grid = document.getElementById('calendarGrid');
-  const cols = 1 + days.length;
-
-  grid.style.gridTemplateColumns = `160px repeat(${days.length}, minmax(${state.view==='month'?70:100}px, 1fr))`;
-  grid.style.display = 'grid';
+  const colDay = state.view === 'month' ? 'var(--col-day-month)' : 'var(--col-day-week)';
+  const colTemplate = `var(--col-name) repeat(${days.length}, minmax(${colDay}, 1fr))`;
 
   let html = '';
 
   if (state.members.length === 0) {
-    grid.innerHTML = '';
     document.getElementById('calendarWrapper').innerHTML = `
       <div class="empty-state">
         <h3>No team members yet</h3>
@@ -553,10 +572,8 @@ function render() {
     html += `<div class="${cls}">${parts.join('')}</div>`;
   });
 
-  if (!document.getElementById('calendarWrapper').querySelector('.calendar-grid-inner')) {
-    document.getElementById('calendarWrapper').innerHTML = '<div id="calendarGrid" class="calendar-grid-inner"></div>';
-  }
-  document.getElementById('calendarWrapper').innerHTML = `<div id="calendarGrid" class="calendar-grid-inner" style="display:grid;grid-template-columns:160px repeat(${days.length}, minmax(${state.view==='month'?70:100}px, 1fr))">${html}</div>`;
+  document.getElementById('calendarWrapper').innerHTML =
+    `<div id="calendarGrid" style="display:grid;grid-template-columns:${colTemplate}">${html}</div>`;
 }
 
 function statusHtml(status) {
@@ -572,21 +589,34 @@ function escHtml(s) {
 // ── Status Picker ────────────────────────────────────────────────────────
 function openPicker(event, cell) {
   event.stopPropagation();
-  pickerTarget = {
-    memberId: cell.dataset.member,
-    dateStr: cell.dataset.date,
-  };
+  pickerTarget = { memberId: cell.dataset.member, dateStr: cell.dataset.date };
   const picker = document.getElementById('statusPicker');
+  const backdrop = document.getElementById('pickerBackdrop');
   picker.style.display = 'flex';
-  const rect = cell.getBoundingClientRect();
-  const scrollY = window.scrollY;
-  let top = rect.bottom + scrollY + 4;
-  let left = rect.left + window.scrollX;
-  // keep on screen
-  const pw = 140;
-  if (left + pw > window.innerWidth) left = window.innerWidth - pw - 8;
-  picker.style.top = top + 'px';
-  picker.style.left = left + 'px';
+  backdrop.classList.remove('hidden');
+
+  const isMobile = window.innerWidth < 640;
+  if (!isMobile) {
+    const rect = cell.getBoundingClientRect();
+    const pw = 180;
+    let left = rect.left;
+    let top = rect.bottom + 6;
+    if (left + pw > window.innerWidth) left = window.innerWidth - pw - 8;
+    if (top + 200 > window.innerHeight) top = rect.top - 200;
+    picker.style.left = left + 'px';
+    picker.style.top  = top + 'px';
+    picker.style.width = pw + 'px';
+  } else {
+    picker.style.left = '';
+    picker.style.top  = '';
+    picker.style.width = '';
+  }
+}
+
+function closePicker() {
+  document.getElementById('statusPicker').style.display = 'none';
+  document.getElementById('pickerBackdrop').classList.add('hidden');
+  pickerTarget = null;
 }
 
 function setStatus(status) {
@@ -595,18 +625,9 @@ function setStatus(status) {
   if (status) state.entries[key] = status;
   else delete state.entries[key];
   save();
-  document.getElementById('statusPicker').style.display = 'none';
-  pickerTarget = null;
+  closePicker();
   render();
 }
-
-document.addEventListener('click', (e) => {
-  const picker = document.getElementById('statusPicker');
-  if (!picker.contains(e.target)) {
-    picker.style.display = 'none';
-    pickerTarget = null;
-  }
-});
 
 // ── Navigation ───────────────────────────────────────────────────────────
 function navigate(dir) {
